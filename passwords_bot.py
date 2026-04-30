@@ -2,6 +2,7 @@ import asyncio
 import random
 import string
 import os
+import time
 
 from openpyxl import Workbook
 
@@ -16,6 +17,9 @@ TOKEN = "8481457065:AAFbqaRRIMX89wBApB1nlry7YKQPNp0ndbo"
 
 bot = Bot(TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
+
+# анти-спам / анти-навантаження
+user_cooldowns = {}
 
 
 # ---------------- PASSWORD LOGIC ----------------
@@ -151,29 +155,81 @@ async def gen(msg: Message, state: FSMContext):
     await state.set_state(Gen.min_len)
 
 
+# -------- MIN --------
+
 @dp.message(Gen.min_len)
 async def get_min(msg: Message, state: FSMContext):
 
-    await state.update_data(min_len=int(msg.text))
+    if not msg.text.isdigit():
+        await msg.answer("❌ Введи число (мінімум 6, максимум 100). Спробуй ще раз:")
+        return
+
+    value = int(msg.text)
+
+    if value < 6 or value > 100:
+        await msg.answer("❌ Мінімальна довжина має бути від 6 до 100 символів. Введи ще раз:")
+        return
+
+    await state.update_data(min_len=value)
 
     await msg.answer("🔢 Введи максимальну довжину пароля (наприклад: 20)")
     await state.set_state(Gen.max_len)
 
 
+# -------- MAX --------
+
 @dp.message(Gen.max_len)
 async def get_max(msg: Message, state: FSMContext):
 
-    await state.update_data(max_len=int(msg.text))
+    if not msg.text.isdigit():
+        await msg.answer("❌ Введи число (мінімум 6, максимум 100). Спробуй ще раз:")
+        return
+
+    value = int(msg.text)
+    data = await state.get_data()
+
+    if value < 6 or value > 100:
+        await msg.answer("❌ Максимальна довжина має бути від 6 до 100 символів. Введи ще раз:")
+        return
+
+    if value < data["min_len"]:
+        await msg.answer("❌ Максимальна довжина не може бути меншою за мінімальну. Введи ще раз:")
+        return
+
+    await state.update_data(max_len=value)
 
     await msg.answer("🔢 Введи кількість паролів (наприклад: 1000)")
     await state.set_state(Gen.count)
 
 
+# -------- COUNT --------
+
 @dp.message(Gen.count)
 async def get_count(msg: Message, state: FSMContext):
 
+    if not msg.text.isdigit():
+        await msg.answer("❌ Введи число (мінімум 1, максимум 1000). Спробуй ще раз:")
+        return
+
+    value = int(msg.text)
+
+    if value < 1 or value > 1000:
+        await msg.answer("❌ Кількість має бути від 1 до 1000. Введи ще раз:")
+        return
+
+    # анти-навантаження (затримка між генераціями)
+    user_id = msg.from_user.id
+    now = time.time()
+
+    if user_id in user_cooldowns:
+        if now - user_cooldowns[user_id] < 5:
+            await msg.answer("⏳ Зачекай кілька секунд перед новою генерацією")
+            return
+
+    user_cooldowns[user_id] = now
+
     await state.update_data(
-        count=int(msg.text),
+        count=value,
         digits=True,
         upper=True,
         lower=True,
