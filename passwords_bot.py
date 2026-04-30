@@ -13,12 +13,11 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.storage.memory import MemoryStorage
 
 
-TOKEN = "8481457065:AAFbqaRRIMX89wBApB1nlry7YKQPNp0ndbo"
+TOKEN = "YOUR_TOKEN_HERE"
 
 bot = Bot(TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
 
-# анти-спам / анти-навантаження
 user_cooldowns = {}
 
 
@@ -217,7 +216,6 @@ async def get_count(msg: Message, state: FSMContext):
         await msg.answer("❌ Кількість має бути від 1 до 1000. Введи ще раз:")
         return
 
-    # анти-навантаження (затримка між генераціями)
     user_id = msg.from_user.id
     now = time.time()
 
@@ -266,6 +264,11 @@ async def callbacks(call: CallbackQuery, state: FSMContext):
         data["symbols"] = not data["symbols"]
 
     elif call.data == "generate":
+
+        # 🔥 НОВА ПЕРЕВІРКА (ВАЖЛИВО)
+        if not (data["digits"] or data["upper"] or data["lower"] or data["symbols"]):
+            await call.answer("❌ Вибери хоча б один тип символів!", show_alert=True)
+            return
 
         await call.message.edit_text("⏳ Генерація файлу...")
 
