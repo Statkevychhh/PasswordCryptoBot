@@ -13,7 +13,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.storage.memory import MemoryStorage
 
 
-TOKEN = "YOUR_TOKEN_HERE"
+TOKEN = "8481457065:AAFbqaRRIMX89wBApB1nlry7YKQPNp0ndbo"
 
 bot = Bot(TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
