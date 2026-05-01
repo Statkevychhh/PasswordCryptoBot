@@ -21,7 +21,7 @@ log = logging.getLogger(__name__)
 #  КОНФІГУРАЦІЯ
 # ================================================================
  
-TOKEN = "8726416719:AAGX5liDj9TAcvckex8s2ASIiAXu-1_N9no"  # ← встав свій токен тут
+TOKEN = "8481457065:AAFbqaRRIMX89wBApB1nlry7YKQPNp0ndbo"
  
 COOLDOWN_SEC          = 5
 COOLDOWN_CLEANUP_AFTER = 3600   # очищаємо кулдаун через 1 год
